@@ -1,0 +1,4 @@
+description,quantity,unit,unit_price,vat_category,vat_rate,sku
+Annual licence,10,C62,120.00,S,23,LIC-A
+Onboarding call,2,HUR,95.50,S,23,SVC-1
+"Support, premium",12,MON,40.00,S,23,SUP-P

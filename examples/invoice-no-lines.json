@@ -1,0 +1,9 @@
+{
+  "number": "SUB-0001",
+  "issue_date": "2026-11-29",
+  "due_date": "2026-12-29",
+  "currency": "USD",
+  "profile": "en16931",
+  "seller": {"name": "Acme Ltd", "vat_id": "IE1234567X", "address": {"city": "Dublin", "country": "IE"}},
+  "buyer": {"name": "Globex Inc", "address": {"city": "Austin", "country": "US"}}
+}

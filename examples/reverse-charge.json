@@ -1,0 +1,24 @@
+{
+  "type": "invoice",
+  "number": "2026-0099",
+  "issue_date": "2026-11-20",
+  "due_date": "2026-12-20",
+  "currency": "EUR",
+  "order_reference": "PO-44021",
+  "seller": {
+    "name": "Bouwbedrijf De Vries BV",
+    "vat_id": "NL123456789B01",
+    "endpoint": {"scheme": "9944", "id": "NL123456789B01"},
+    "address": {"street": "Kade 7", "city": "Rotterdam", "postcode": "3011AA", "country": "NL"}
+  },
+  "buyer": {
+    "name": "Maison Dupont SAS",
+    "vat_id": "FR12345678901",
+    "endpoint": {"scheme": "9957", "id": "FR12345678901"},
+    "address": {"street": "12 avenue Foch", "city": "Paris", "postcode": "75116", "country": "FR"}
+  },
+  "payment": {"iban": "NL91ABNA0417164300"},
+  "lines": [
+    {"description": "Site supervision", "quantity": "40", "unit": "HUR", "unit_price": "85.00", "vat_category": "AE", "exemption_reason": "Reverse charge"}
+  ]
+}

@@ -1,0 +1,20 @@
+{
+  "number": "TEST-1",
+  "issue_date": "2026-11-29",
+  "due_date": "2026-12-29",
+  "currency": "EUR",
+  "seller": {
+    "name": "Acme GmbH",
+    "vat_id": "XX123456789",
+    "endpoint": {"scheme": "EM", "id": "acme@example.com"},
+    "address": {"city": "Berlin", "country": "DE"}
+  },
+  "buyer": {
+    "name": "Beta SAS",
+    "endpoint": {"scheme": "0088", "id": "5060012345674"},
+    "address": {"city": "Paris", "country": "FR"}
+  },
+  "lines": [
+    {"description": "Consulting", "quantity": "8", "unit": "HUR", "unit_price": "120", "vat_category": "AE", "exemption_reason": "Reverse charge"}
+  ]
+}

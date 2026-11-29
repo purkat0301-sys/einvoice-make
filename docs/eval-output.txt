@@ -1,0 +1,23 @@
+# Output of the eval scripts, run 2026-11-29 (Asia/Shanghai), tool version 0.1.0
+# python 3.13, saxonche 13.1.1, xmlschema (see docs/EVAL.md)
+
+$ python eval/check_runner.py
+1804 documents (457 originals): same verdict 1804, different 0; distinct rules seen failing: 139
+
+$ python eval/check_peppol_runner.py
+OpenPEPPOL unit tests (UBL): 613 agree, 0 disagree, 65 not applicable
+
+$ python eval/diff_ids.py
+1294/1294 verdicts agree
+
+$ python eval/run_eval.py -n 3000 --start 10000
+{'built': 2995, 'valid': 2995, 'rejected by pre-checks': 5}
+pre-check rejections by first rule: {'DE-R-005': 3, 'DE-R-014': 1, 'DE-R-015': 1}
+
+$ python eval/run_eval.py -n 1500 --mutate
+ 1500  documents
+ 1176  both reject
+ 1176    of which a named rule was also fired by a validator
+  260  both accept
+   64  pre-checks reject by design (conflicting exemption reasons; the merged XML is valid)
+

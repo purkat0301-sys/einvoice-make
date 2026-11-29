@@ -1,0 +1,14 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="742" height="194" viewBox="0 0 742 194" role="img" aria-label="Terminal screenshot: python eval/check_examples.py   # needs the validator rule files, see docs/EVAL.md">
+<metadata>readme-shots 0.1.0; output-sha256=cf37d2ab92ac31f8; command=python eval/check_examples.py   # needs the validator rule files, see docs/EVAL.md</metadata>
+<rect width="742" height="194" rx="10" fill="#1e1e2e" stroke="#3a3a4d"/>
+<path d="M0 38 V10 a10 10 0 0 1 10 -10 H732 a10 10 0 0 1 10 10 V38 Z" fill="#2b2b3c"/>
+<circle cx="20" cy="19" r="6" fill="#ff5f56"/>
+<circle cx="40" cy="19" r="6" fill="#ffbd2e"/>
+<circle cx="60" cy="19" r="6" fill="#27c93f"/>
+<text x="18" y="70" font-family="ui-monospace, SFMono-Regular, Menlo, Consolas, 'DejaVu Sans Mono', 'Liberation Mono', monospace" font-size="14" xml:space="preserve" style="white-space:pre" textLength="705.6" lengthAdjust="spacing"><tspan fill="#7ee787" font-weight="bold">$ </tspan><tspan fill="#d8dee9" font-weight="bold">python eval/check_examples.py   # needs the validator rule files, see docs/EVAL.md</tspan></text>
+<text x="18" y="90" font-family="ui-monospace, SFMono-Regular, Menlo, Consolas, 'DejaVu Sans Mono', 'Liberation Mono', monospace" font-size="14" xml:space="preserve" style="white-space:pre" fill="#d8dee9" textLength="562.8" lengthAdjust="spacing"><tspan fill="#d8dee9">credit-note.xml     UBL 2.1 XSD: ok  EN 16931: ok  Peppol BIS 3: ok</tspan></text>
+<text x="18" y="110" font-family="ui-monospace, SFMono-Regular, Menlo, Consolas, 'DejaVu Sans Mono', 'Liberation Mono', monospace" font-size="14" xml:space="preserve" style="white-space:pre" fill="#d8dee9" textLength="562.8" lengthAdjust="spacing"><tspan fill="#d8dee9">domestic-de.xml     UBL 2.1 XSD: ok  EN 16931: ok  Peppol BIS 3: ok</tspan></text>
+<text x="18" y="130" font-family="ui-monospace, SFMono-Regular, Menlo, Consolas, 'DejaVu Sans Mono', 'Liberation Mono', monospace" font-size="14" xml:space="preserve" style="white-space:pre" fill="#d8dee9" textLength="571.2" lengthAdjust="spacing"><tspan fill="#d8dee9">from-csv.xml        UBL 2.1 XSD: ok  EN 16931: ok  Peppol BIS 3: n/a</tspan></text>
+<text x="18" y="150" font-family="ui-monospace, SFMono-Regular, Menlo, Consolas, 'DejaVu Sans Mono', 'Liberation Mono', monospace" font-size="14" xml:space="preserve" style="white-space:pre" fill="#d8dee9" textLength="562.8" lengthAdjust="spacing"><tspan fill="#d8dee9">invoice-fr.xml      UBL 2.1 XSD: ok  EN 16931: ok  Peppol BIS 3: ok</tspan></text>
+<text x="18" y="170" font-family="ui-monospace, SFMono-Regular, Menlo, Consolas, 'DejaVu Sans Mono', 'Liberation Mono', monospace" font-size="14" xml:space="preserve" style="white-space:pre" fill="#d8dee9" textLength="562.8" lengthAdjust="spacing"><tspan fill="#d8dee9">reverse-charge.xml  UBL 2.1 XSD: ok  EN 16931: ok  Peppol BIS 3: ok</tspan></text>
+</svg>

@@ -1,0 +1,22 @@
+{
+  "type": "credit_note",
+  "number": "CN-2026-0007",
+  "issue_date": "2026-11-29",
+  "currency": "GBP",
+  "buyer_reference": "ACC-5521",
+  "seller": {
+    "name": "Harbour Supplies Ltd",
+    "vat_id": "GB123456789",
+    "endpoint": {"scheme": "0088", "id": "5060012345679"},
+    "address": {"street": "1 Quay Road", "city": "Bristol", "postcode": "BS1 4XX", "country": "GB"}
+  },
+  "buyer": {
+    "name": "Coastal Cafe",
+    "endpoint": {"scheme": "0088", "id": "5060012345686"},
+    "address": {"city": "Cardiff", "postcode": "CF10 1AA", "country": "GB"}
+  },
+  "prepaid": "0",
+  "lines": [
+    {"description": "Returned: espresso cups (box of 6)", "quantity": "4", "unit": "C62", "unit_price": "18.50", "vat_category": "S", "vat_rate": "20"}
+  ]
+}

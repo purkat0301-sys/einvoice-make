@@ -1,0 +1,70 @@
+{
+  "type": "invoice",
+  "number": "INV-2026-0042",
+  "issue_date": "2026-11-29",
+  "due_date": "2026-12-29",
+  "currency": "EUR",
+  "buyer_reference": "PO-7781",
+  "seller": {
+    "name": "Nordlicht Werkzeuge GmbH",
+    "vat_id": "DE123456789",
+    "endpoint": {
+      "scheme": "9930",
+      "id": "DE123456789"
+    },
+    "address": {
+      "street": "Hafenstrasse 12",
+      "city": "Hamburg",
+      "postcode": "20457",
+      "country": "DE"
+    },
+    "contact": {
+      "name": "Anna Becker",
+      "email": "billing@nordlicht.example"
+    }
+  },
+  "buyer": {
+    "name": "Atelier Lumiere SARL",
+    "vat_id": "FR12345678901",
+    "endpoint": {
+      "scheme": "9957",
+      "id": "FR12345678901"
+    },
+    "address": {
+      "street": "4 rue des Fleurs",
+      "city": "Lyon",
+      "postcode": "69002",
+      "country": "FR"
+    }
+  },
+  "payment": {
+    "iban": "DE89370400440532013000",
+    "reference": "INV-2026-0042"
+  },
+  "allowances": [
+    {
+      "amount": "10.00",
+      "reason": "Loyalty discount",
+      "vat_category": "S",
+      "vat_rate": "19"
+    }
+  ],
+  "lines": [
+    {
+      "description": "Cordless drill 18V",
+      "quantity": "3",
+      "unit": "C62",
+      "unit_price": "89.90",
+      "vat_category": "S",
+      "vat_rate": "19"
+    },
+    {
+      "description": "Safety goggles",
+      "quantity": "10",
+      "unit": "C62",
+      "unit_price": "4.25",
+      "vat_category": "S",
+      "vat_rate": "19"
+    }
+  ]
+}

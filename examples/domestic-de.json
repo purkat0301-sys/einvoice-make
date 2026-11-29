@@ -1,0 +1,29 @@
+{
+  "type": "invoice",
+  "number": "RE-2026-1187",
+  "issue_date": "2026-11-29",
+  "due_date": "2026-12-13",
+  "currency": "EUR",
+  "buyer_reference": "04011000-1234512345-35",
+  "note": "Leistungszeitraum: November 2026",
+  "seller": {
+    "name": "Pixelwerk Studio GmbH",
+    "vat_id": "DE123456789",
+    "legal_id": "HRB 148723",
+    "endpoint": {"scheme": "9930", "id": "DE123456789"},
+    "address": {"street": "Torstrasse 101", "city": "Berlin", "postcode": "10119", "country": "DE"},
+    "contact": {"name": "Erika Muster", "phone": "+49 30 1234567", "email": "rechnung@pixelwerk.example"}
+  },
+  "buyer": {
+    "name": "Stadtwerke Beispielstadt",
+    "endpoint": {"scheme": "0204", "id": "04011000-1234512345-35"},
+    "address": {"street": "Rathausplatz 1", "city": "Beispielstadt", "postcode": "50667", "country": "DE"}
+  },
+  "payment": {"iban": "DE89370400440532013000", "bic": "COBADEFFXXX", "reference": "RE-2026-1187", "terms": "14 Tage netto"},
+  "lines": [
+    {"description": "UX workshop (day rate)", "quantity": "2", "unit": "DAY", "unit_price": "1150.00", "vat_category": "S", "vat_rate": "19"},
+    {"description": "Icon set licence", "quantity": "1", "unit": "C62", "unit_price": "249.00", "vat_category": "S", "vat_rate": "19"},
+    {"description": "Printed handbook", "quantity": "25", "unit": "C62", "unit_price": "8.40", "vat_category": "S", "vat_rate": "7"}
+  ],
+  "charges": [{"amount": "35.00", "reason": "Express delivery", "vat_category": "S", "vat_rate": "19"}]
+}
