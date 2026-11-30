@@ -66,12 +66,45 @@ The mutation runs of section 2 found two more of my bugs later: one VAT breakdow
 
 `examples/broken.json` has five deliberate problems. The tool refuses it with five messages. Built with `--no-rule-checks` and sent to the validators, they report BR-CO-09, BR-AE-02, PEPPOL-EN16931-CL008, PEPPOL-COMMON-R040 and PEPPOL-EN16931-R003: the same five rules.
 
+## 5. Version 0.2.0: line allowances and charges, Dutch rules (run 2026-11-30)
+
+The generator (`eval/gen.py`) now also puts 1 or 2 allowances or charges on about a third of the lines (half as a percentage, half as an amount; with a reason, a code from UNCL 5189 / 7161, or both), adds an `invoice_reference` to some documents, and turns about one in nine of the domestic-style scenarios into a complete Dutch-supplier invoice (KvK legal id or none, a Dutch buyer in 6 of 10, SEPA transfer, code 30 or 57, an invoice reference on credit notes). These additions draw from a separate random stream, so the 0.1.0 parts of each seed are unchanged. The rule files and the oracles are the same as in sections 1 to 4.
+
+Seeds 500 to 1499 were used during development. The numbers below are from seeds 30000 to 32999, run once after the code was final.
+
+```
+python eval/run_eval.py -n 3000 --start 30000
+{'built': 2991, 'valid': 2991, 'rejected by pre-checks': 9}
+```
+
+Those 3000 inputs contain 2350 documents with line allowances or charges (7332 in total, 3691 of them percentages), 176 Dutch-supplier documents (95 with a Dutch buyer, 26 credit notes) and 314 with an invoice reference. The 9 refusals are the generator's incomplete German data, as in section 1.
+
+`--mutate --nl` adds 8 mutations to the 17 of section 2: six Dutch ones (drop the seller street; legal id without KvK/OIN scheme; Dutch buyer with no street or postcode; payment means code 1 between Dutch parties; no payment means at all; credit note without invoice reference) and two that apply anywhere (code 30 without IBAN; direct-debit code 49).
+
+```
+python eval/run_eval.py -n 1500 --start 30000 --mutate --nl
+ 1493  documents
+ 1298  both reject
+ 1298    of which a named rule was also fired by a validator
+  158  both accept
+   37  pre-checks reject by design (conflicting exemption reasons; the merged XML is valid)
+    7  input rejected before rules (skipped)
+```
+
+0 misses and 0 false refusals. What the development runs found:
+
+- **Two real gaps, not Dutch-specific.** The first development run had 5 of 399 documents rejected: payment means code 30 without an IBAN (BR-61) and direct-debit codes 49 and 59 without a mandate reference (PEPPOL-EN16931-R061). Both could already happen in 0.1.0 if a user set `payment.means_code`. Both are now pre-checks; the generator was changed to valid Dutch codes.
+- **Sensitivity.** With the sign of line allowances flipped on purpose (added instead of subtracted), 209 of 298 built documents were rejected, all by PEPPOL-EN16931-R120. The EN 16931 stylesheet does not check the line net amount, so for plain `en16931` documents only the tool's own arithmetic and the unit tests guard it. The change was reverted.
+- The identifier check of section 3 was re-run unchanged: 1294 of 1294 agree.
+
+As in section 2, the mutation list is my own and in-sample. NL-R-006 (tax representative) and NL-R-009 (order line reference) cannot be triggered because the tool writes neither element.
+
 ## What is not covered (limits)
 
 - **Not a complete validator.** Only the rules that a generator can break are pre-checked. The XSD, EN 16931 and Peppol oracles are the real check; run one on anything you send to a customer. The commands in `eval/` need the rule files, which live outside this repository.
-- **Peppol and EN 16931 core only.** The XRechnung CIUS (BR-DE-*), Italian, Danish, Norwegian, Swedish and Dutch national rules are not modelled. The German rules that Peppol applies to domestic invoices are. For Dutch suppliers (NL-R-*) the Peppol file has rules about street name, KvK numbers and credit-note references that are **not** pre-checked, and the eval generator avoids NL.
+- **Peppol and EN 16931 core only.** The XRechnung CIUS (BR-DE-*), Italian, Danish, Norwegian and Swedish national rules are not modelled. The German rules that Peppol applies to domestic invoices are, and since 0.2.0 the Dutch NL-R rules (section 5).
 - **Two-decimal currencies.** All amounts use 2 decimals (half-up). Currencies without minor units are untested.
-- **VAT categories S, Z, E, AE, K, G, O.** Not L or M (Canary Islands, Ceuta and Melilla), and no line-level allowances or charges, no price base quantity, no attachments, no invoice period, no preceding invoice reference, no tax representative, no VAT accounting currency.
+- **VAT categories S, Z, E, AE, K, G, O.** Not L or M (Canary Islands, Ceuta and Melilla), and no price-level discounts, no price base quantity, no attachments, no invoice period, no tax representative, no direct-debit mandate, no VAT accounting currency. Line-level allowances and charges and the preceding invoice reference were added in 0.2.0. Allowance and charge reason codes are not checked against UNCL 5189 / 7161; the generator only uses a few valid ones.
 - **EL (Greek VAT prefix)** is accepted by the tool and by the Peppol copy of BR-CO-09, but the snapshot of the official EN 16931 stylesheet used here rejects it, so the generator never produces Greek invoices.
 - **BR-CO-25** (due date or payment terms needed when an amount is due) is in the standard's text but not in the UBL Schematron we ran, so the tool prints it as a warning and does not refuse.
 - The generator draws from a small set of countries (FR, ES, AT, BE, PL, IE, FI, PT, CZ, DE, LU, HU for parties; US, GB, CH for buyers outside the EU). It tests rule logic, not every country's identifier format.

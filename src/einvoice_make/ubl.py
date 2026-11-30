@@ -86,7 +86,10 @@ def _party(parent: _B, tag: str, p, *, is_seller: bool) -> None:
     le = pt.c("PartyLegalEntity")
     le.b("RegistrationName", p.name)
     if p.legal_id:
-        le.b("CompanyID", p.legal_id)
+        if p.legal_id_scheme:
+            le.b("CompanyID", p.legal_id, schemeID=p.legal_id_scheme)
+        else:
+            le.b("CompanyID", p.legal_id)
     if p.contact_name or p.contact_phone or p.contact_email:
         ct = pt.c("Contact")
         if p.contact_name:
@@ -118,6 +121,11 @@ def to_element(inv: Invoice, totals: Totals | None = None) -> ET.Element:
         root.b("BuyerReference", inv.buyer_reference)
     if inv.order_reference:
         root.c("OrderReference").b("ID", inv.order_reference)
+    if inv.invoice_reference:
+        ref = root.c("BillingReference").c("InvoiceDocumentReference")
+        ref.b("ID", inv.invoice_reference)
+        if inv.invoice_reference_date:
+            ref.b("IssueDate", inv.invoice_reference_date.isoformat())
 
     _party(root, "AccountingSupplierParty", inv.seller, is_seller=True)
     _party(root, "AccountingCustomerParty", inv.buyer, is_seller=False)
@@ -188,6 +196,18 @@ def to_element(inv: Invoice, totals: Totals | None = None) -> ET.Element:
         li.b("ID", str(ln.number))
         li.b("CreditedQuantity" if credit else "InvoicedQuantity", _plain(ln.quantity), unitCode=ln.unit)
         li.b("LineExtensionAmount", _amt(net), currencyID=cur)
+        for a in ln.adjustments:  # no TaxCategory: a line allowance/charge takes the line's VAT category
+            ac = li.c("AllowanceCharge")
+            ac.b("ChargeIndicator", "true" if a.is_charge else "false")
+            if a.reason_code:
+                ac.b("AllowanceChargeReasonCode", a.reason_code)
+            if a.reason:
+                ac.b("AllowanceChargeReason", a.reason)
+            if a.percent is not None:
+                ac.b("MultiplierFactorNumeric", _plain(a.percent) if a.percent else "0")
+            ac.b("Amount", _amt(a.amount), currencyID=cur)
+            if a.base is not None:
+                ac.b("BaseAmount", _amt(a.base), currencyID=cur)
         it = li.c("Item")
         it.b("Name", ln.description)
         if ln.sku:

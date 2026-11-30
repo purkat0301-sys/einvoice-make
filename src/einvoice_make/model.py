@@ -44,11 +44,28 @@ class Party:
     address: Address
     vat_id: str = ""
     legal_id: str = ""
+    legal_id_scheme: str = ""
     endpoint_scheme: str = ""
     endpoint_id: str = ""
     contact_name: str = ""
     contact_phone: str = ""
     contact_email: str = ""
+
+
+@dataclass
+class LineAdjustment:
+    """An allowance (discount) or charge on one line (BG-27 / BG-28).
+
+    ``percent`` and ``base`` are set when it was given as a percentage of the
+    line's quantity times price; ``amount`` is then that percentage, rounded.
+    """
+
+    is_charge: bool
+    amount: Decimal
+    reason: str = ""
+    reason_code: str = ""
+    percent: Decimal | None = None
+    base: Decimal | None = None
 
 
 @dataclass
@@ -63,6 +80,7 @@ class Line:
     reason_code: str = ""
     sku: str = ""
     number: int = 0
+    adjustments: list[LineAdjustment] = field(default_factory=list)
 
 
 @dataclass
@@ -104,6 +122,8 @@ class Invoice:
     payment_terms: str = ""
     prepaid: Decimal = Decimal(0)
     adjustments: list[Adjustment] = field(default_factory=list)
+    invoice_reference: str = ""
+    invoice_reference_date: dt.date | None = None
 
 
 def _dec(v: Any, what: str, problems: list[str], *, nonneg: bool = False) -> Decimal:
@@ -156,6 +176,11 @@ def _party(d: Any, who: str, problems: list[str]) -> Party:
     elif not _CTRY.match(addr.country):
         problems.append(f"{who}.address.country: {addr.country!r} is not a 2-letter ISO code")
     ep = d.get("endpoint") or {}
+    lscheme = _s(d, "legal_id_scheme")
+    if lscheme and not re.fullmatch(r"[0-9]{4}", lscheme):
+        problems.append(f"{who}.legal_id_scheme: {lscheme!r} must be a 4-digit ISO 6523 ICD code such as 0106 (Dutch KvK) or 0190 (Dutch OIN)")
+    if lscheme and not _s(d, "legal_id"):
+        problems.append(f"{who}.legal_id_scheme: given without legal_id")
     if ep and not (isinstance(ep, dict) and _s(ep, "scheme") and _s(ep, "id")):
         problems.append(f"{who}.endpoint: needs both scheme and id")
         ep = {}
@@ -165,6 +190,7 @@ def _party(d: Any, who: str, problems: list[str]) -> Party:
         address=addr,
         vat_id=_s(d, "vat_id").replace(" ", ""),
         legal_id=_s(d, "legal_id"),
+        legal_id_scheme=_s(d, "legal_id_scheme"),
         endpoint_scheme=_s(ep, "scheme"),
         endpoint_id=_s(ep, "id"),
         contact_name=_s(c, "name"),
@@ -182,6 +208,48 @@ def _rate_for(cat: str, rate_raw: Any, what: str, problems: list[str]) -> Decima
     if rate_raw not in (None, "") and _dec(rate_raw, f"{what}.vat_rate", problems) != 0:
         problems.append(f"{what}: category {cat} must have VAT rate 0")
     return Decimal(0)
+
+
+def _line_adjustments(r: dict, what: str, qty: Decimal, price: Decimal, problems: list[str]) -> list[LineAdjustment]:
+    """Line allowances/charges from a JSON line (lists) or a CSV row (flat columns)."""
+    from .calc import money  # local import: calc imports this module
+
+    raw: list[tuple[bool, Any, str]] = []
+    for key, is_charge in (("allowances", False), ("charges", True)):
+        v = r.get(key)
+        if v in (None, "", []):
+            continue
+        if not isinstance(v, list):
+            problems.append(f"{what}.{key}: a list is required")
+            continue
+        for j, a in enumerate(v, 1):
+            raw.append((is_charge, a, f"{what}.{key[:-1]} {j}"))
+    for key, is_charge in (("allowance", False), ("charge", True)):  # CSV columns
+        flat = {k: r.get(f"{key}{suffix}", "") for k, suffix in (("amount", ""), ("percent", "_percent"), ("reason", "_reason"), ("reason_code", "_reason_code"))}
+        if any(str(x).strip() for x in flat.values() if x is not None):
+            raw.append((is_charge, flat, f"{what}.{key}"))
+    out = []
+    for is_charge, a, w in raw:
+        if not isinstance(a, dict):
+            problems.append(f"{w}: an object is required")
+            continue
+        has_amt = a.get("amount") not in (None, "")
+        has_pct = a.get("percent") not in (None, "")
+        if has_amt == has_pct:
+            problems.append(f"{w}: give either amount or percent (of quantity x unit_price), not {'both' if has_amt else 'neither'}")
+            continue
+        if not (_s(a, "reason") or _s(a, "reason_code")):
+            problems.append(f"{w}: needs reason or reason_code (BR-{'44' if is_charge else '42'})")
+        if has_pct:
+            pct = _dec(a.get("percent"), f"{w}.percent", problems, nonneg=True)
+            base = money(qty * price)
+            out.append(LineAdjustment(is_charge, money(base * pct / 100), _s(a, "reason"), _s(a, "reason_code"), pct, base))
+        else:
+            amt = _dec(a.get("amount"), f"{w}.amount", problems, nonneg=True)
+            if amt != money(amt):
+                problems.append(f"{w}.amount: {amt} has more than 2 decimals")
+            out.append(LineAdjustment(is_charge, money(amt), _s(a, "reason"), _s(a, "reason_code")))
+    return out
 
 
 def parse_lines_csv(text: str) -> list[dict]:
@@ -250,7 +318,8 @@ def build_invoice(data: Any, csv_rows: list[dict] | None = None) -> Invoice:
         code = _s(r, "exemption_code")
         if cat in NEEDS_REASON and not (reason or code):
             problems.append(f"{what}: category {cat} needs exemption_reason or exemption_code")
-        lines.append(Line(desc, qty, unit, price, cat, rate, reason, code, _s(r, "sku"), i))
+        adj = _line_adjustments(r, what, qty, price, problems)
+        lines.append(Line(desc, qty, unit, price, cat, rate, reason, code, _s(r, "sku"), i, adj))
 
     adjustments: list[Adjustment] = []
     for key, is_charge in (("allowances", False), ("charges", True)):
@@ -278,6 +347,9 @@ def build_invoice(data: Any, csv_rows: list[dict] | None = None) -> Invoice:
     dc = _s(deliv, "country").upper()
     if dc and not _CTRY.match(dc):
         problems.append(f"delivery.country: {dc!r} is not a 2-letter ISO code")
+    ref_date = _date(data.get("invoice_reference_date"), "invoice_reference_date", problems, required=False)
+    if ref_date and not _s(data, "invoice_reference"):
+        problems.append("invoice_reference_date: given without invoice_reference")
     prepaid = _dec(data.get("prepaid", 0), "prepaid", problems, nonneg=True) if data.get("prepaid") not in (None, "") else Decimal(0)
 
     if problems:
@@ -291,4 +363,5 @@ def build_invoice(data: Any, csv_rows: list[dict] | None = None) -> Invoice:
         iban=_s(pay, "iban").replace(" ", ""), bic=_s(pay, "bic"), means_code=_s(pay, "means_code"),
         payment_reference=_s(pay, "reference"), payment_terms=_s(pay, "terms"),
         prepaid=prepaid, adjustments=adjustments,
+        invoice_reference=_s(data, "invoice_reference"), invoice_reference_date=ref_date,
     )

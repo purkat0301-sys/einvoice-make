@@ -21,3 +21,20 @@ $ python eval/run_eval.py -n 1500 --mutate
   260  both accept
    64  pre-checks reject by design (conflicting exemption reasons; the merged XML is valid)
 
+
+
+# 0.2.0, run 2026-11-30 (Asia/Shanghai), same rule files
+$ python eval/run_eval.py -n 3000 --start 30000
+{'built': 2991, 'valid': 2991, 'rejected by pre-checks': 9}
+pre-check rejections by first rule: {'DE-R-001': 2, 'DE-R-014': 1, 'DE-R-005': 6}
+
+$ python eval/run_eval.py -n 1500 --start 30000 --mutate --nl
+ 1493  documents
+ 1298  both reject
+ 1298    of which a named rule was also fired by a validator
+  158  both accept
+   37  pre-checks reject by design (conflicting exemption reasons; the merged XML is valid)
+    7  input rejected before rules (skipped)
+
+$ python eval/diff_ids.py
+1294/1294 verdicts agree

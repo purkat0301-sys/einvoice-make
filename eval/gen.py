@@ -68,6 +68,64 @@ def _party(r: random.Random, country: str, name: str, with_vat: bool) -> dict:
     return p
 
 
+ALLOWANCE_CODES = ["95", "100", "41", "60", "104"]  # UNCL5189
+CHARGE_CODES = ["FC", "AA"]  # UNCL7161
+
+
+def _line_adjustments(r: random.Random, ln: dict) -> None:
+    """0.2.0: line-level allowances and charges, as amounts or percentages."""
+    for key, chance, codes in (("allowances", 0.25, ALLOWANCE_CODES), ("charges", 0.15, CHARGE_CODES)):
+        if r.random() >= chance:
+            continue
+        ln[key] = []
+        for _ in range(r.choice([1, 1, 2])):
+            a: dict = {}
+            if r.random() < 0.5:
+                a["percent"] = r.choice(["10", "2.5", "33.33", "50", "0.75", "15"])
+            else:
+                a["amount"] = _amount(r, 0.01, 80, 2)
+            pick = r.random()
+            if pick < 0.4:
+                a["reason"] = "Volume discount" if key == "allowances" else "Handling"
+            elif pick < 0.7:
+                a["reason_code"] = r.choice(codes)
+            else:
+                a["reason"], a["reason_code"] = "Agreed", r.choice(codes)
+            ln[key].append(a)
+
+
+def _dutch(r: random.Random, inv: dict) -> None:
+    """0.2.0: a complete Dutch-supplier invoice (Peppol's NL-R rules apply)."""
+    s = inv["seller"]
+    s["address"] = {"street": "Keizersgracht 1", "city": "Amsterdam", "postcode": "1015 CJ", "country": "NL"}
+    s["vat_id"] = f"NL{r.randint(10**8, 10**9 - 1)}B01"
+    if r.random() < 0.6:
+        s["legal_id"], s["legal_id_scheme"] = str(r.randint(10**7, 10**8 - 1)), "0106"
+    else:
+        s.pop("legal_id", None)
+    if r.random() < 0.6:
+        b = inv["buyer"]
+        b["address"] = {"street": "Coolsingel 40", "city": "Rotterdam", "postcode": "3011 AD", "country": "NL"}
+        if b.get("vat_id"):
+            b["vat_id"] = f"NL{r.randint(10**8, 10**9 - 1)}B01"
+        if r.random() < 0.5:
+            b["legal_id"], b["legal_id_scheme"] = str(r.randint(10**7, 10**8 - 1)), r.choice(["0106", "0190"])
+            if b["legal_id_scheme"] == "0190":
+                b["legal_id"] = str(r.randint(10**19, 10**20 - 1))
+        else:
+            b.pop("legal_id", None)
+    pay = inv.setdefault("payment", {})
+    if r.random() < 0.7:
+        pay.update({"iban": "NL91ABNA0417164300", "reference": inv["number"]})
+        if r.random() < 0.3:
+            pay["means_code"] = "30"
+    else:
+        pay.pop("iban", None)
+        pay["means_code"] = "57"  # 30 and 58 need an account (BR-61); 49 and 59 need a mandate (R061)
+    if inv["type"] == "credit_note":
+        inv["invoice_reference"] = f"INV-{r.randint(1, 99999)}"
+
+
 def make(seed: int) -> dict:
     r = random.Random(seed)
     sc = r.choice(SCENARIOS)
@@ -146,4 +204,14 @@ def make(seed: int) -> dict:
         inv["payment"] = {"iban": "DE89370400440532013000", "reference": inv["number"]}
         if r.random() < 0.3:
             inv["delivery"] = {"city": "Hamburg", "postcode": "20095", "country": "DE"}
+    # 0.2.0 additions draw from their own stream, so the documents of 0.1.0 seeds stay otherwise the same
+    r2 = random.Random(seed * 7919 + 1)
+    for ln in inv["lines"]:
+        _line_adjustments(r2, ln)
+    if r2.random() < 0.1:
+        inv["invoice_reference"] = f"INV-{r2.randint(1, 99999)}"
+        if r2.random() < 0.5:
+            inv["invoice_reference_date"] = (issue - dt.timedelta(days=r2.randint(1, 200))).isoformat()
+    if r2.random() < 0.12 and sc in (("S",), ("S", "Z"), ("Z", "E"), ("S", "E")) and inv["seller"]["address"]["country"] != "DE":
+        _dutch(r2, inv)
     return inv

@@ -2,4 +2,5 @@ credit-note.xml     UBL 2.1 XSD: ok  EN 16931: ok  Peppol BIS 3: ok
 domestic-de.xml     UBL 2.1 XSD: ok  EN 16931: ok  Peppol BIS 3: ok
 from-csv.xml        UBL 2.1 XSD: ok  EN 16931: ok  Peppol BIS 3: n/a
 invoice-fr.xml      UBL 2.1 XSD: ok  EN 16931: ok  Peppol BIS 3: ok
+invoice-nl.xml      UBL 2.1 XSD: ok  EN 16931: ok  Peppol BIS 3: ok
 reverse-charge.xml  UBL 2.1 XSD: ok  EN 16931: ok  Peppol BIS 3: ok

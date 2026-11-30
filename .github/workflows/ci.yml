@@ -23,7 +23,7 @@ jobs:
       - run: python -m pytest -q
       - name: examples are reproducible
         run: |
-          for n in invoice-fr domestic-de reverse-charge credit-note; do
+          for n in invoice-fr domestic-de reverse-charge credit-note invoice-nl; do
             einvoice-make build examples/$n.json > /tmp/$n.xml 2>/dev/null
             diff /tmp/$n.xml examples/$n.xml
           done

@@ -45,7 +45,9 @@ class Totals:
 
 
 def compute(inv: Invoice) -> Totals:
-    nets = [money(ln.quantity * ln.unit_price) for ln in inv.lines]
+    # line net = quantity x price, rounded, minus line allowances plus line charges (EN 16931 BT-131; PEPPOL-EN16931-R120)
+    nets = [money(ln.quantity * ln.unit_price) + sum((a.amount if a.is_charge else -a.amount for a in ln.adjustments), Decimal(0))
+            for ln in inv.lines]
     groups: dict[tuple[str, Decimal, str, str], Decimal] = {}
     first_reason: dict[str, tuple[str, str]] = {}
 

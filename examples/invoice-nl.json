@@ -1,0 +1,79 @@
+{
+  "type": "invoice",
+  "number": "NL-2026-0117",
+  "issue_date": "2026-11-30",
+  "due_date": "2026-12-30",
+  "currency": "EUR",
+  "buyer_reference": "PO-5521",
+  "seller": {
+    "name": "Tulpenveld Kantoorartikelen B.V.",
+    "vat_id": "NL123456789B01",
+    "legal_id": "12345678",
+    "legal_id_scheme": "0106",
+    "endpoint": {
+      "scheme": "0106",
+      "id": "12345678"
+    },
+    "address": {
+      "street": "Keizersgracht 100",
+      "city": "Amsterdam",
+      "postcode": "1015 CJ",
+      "country": "NL"
+    }
+  },
+  "buyer": {
+    "name": "Havenkade Logistiek B.V.",
+    "vat_id": "NL987654321B01",
+    "legal_id": "87654321",
+    "legal_id_scheme": "0106",
+    "endpoint": {
+      "scheme": "0106",
+      "id": "87654321"
+    },
+    "address": {
+      "street": "Coolsingel 40",
+      "city": "Rotterdam",
+      "postcode": "3011 AD",
+      "country": "NL"
+    }
+  },
+  "payment": {
+    "iban": "NL91ABNA0417164300",
+    "reference": "NL-2026-0117"
+  },
+  "lines": [
+    {
+      "description": "Office chair",
+      "quantity": "4",
+      "unit": "C62",
+      "unit_price": "149.00",
+      "vat_category": "S",
+      "vat_rate": "21",
+      "allowances": [
+        {"percent": "10", "reason": "Volume discount", "reason_code": "95"}
+      ]
+    },
+    {
+      "description": "Desk assembly",
+      "quantity": "2",
+      "unit": "HUR",
+      "unit_price": "55.00",
+      "vat_category": "S",
+      "vat_rate": "21",
+      "charges": [
+        {"amount": "15.00", "reason": "Call-out fee"}
+      ]
+    },
+    {
+      "description": "Printer paper A4",
+      "quantity": "20",
+      "unit": "C62",
+      "unit_price": "4.80",
+      "vat_category": "S",
+      "vat_rate": "9",
+      "allowances": [
+        {"amount": "6.00", "reason": "Promotion"}
+      ]
+    }
+  ]
+}

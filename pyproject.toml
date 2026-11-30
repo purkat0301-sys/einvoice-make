@@ -4,7 +4,7 @@ build-backend = "setuptools.build_meta"
 
 [project]
 name = "einvoice-make"
-version = "0.1.0"
+version = "0.2.0"
 description = "Build valid EN 16931 / Peppol BIS 3 UBL invoices and credit notes from a small JSON file and a lines CSV, with all totals and VAT computed in Decimal. Zero dependencies."
 readme = "README.md"
 license = { file = "LICENSE" }
