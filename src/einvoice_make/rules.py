@@ -86,6 +86,41 @@ def _german(inv: Invoice, out: list[str]) -> None:
         out.append("DE-R-019: payment.iban is not a valid IBAN (check digits)")
 
 
+NL_MEANS = {"30", "48", "49", "57", "58", "59"}
+NL_LEGAL_SCHEMES = {"0106", "0190"}
+
+
+def payment_means_code(inv: Invoice) -> str | None:
+    """The PaymentMeansCode the UBL writer emits, or None when it writes no PaymentMeans."""
+    if inv.iban or inv.means_code or (inv.kind == "credit_note" and inv.due_date):
+        return inv.means_code or ("58" if inv.iban else "1")
+    return None
+
+
+def _dutch(inv: Invoice, totals: Totals, out: list[str]) -> None:
+    """Peppol's NL-R rules, which apply when the seller's address is in the Netherlands."""
+    s, b = inv.seller, inv.buyer
+    if inv.kind == "credit_note" and not inv.invoice_reference:
+        out.append("NL-R-001: a Dutch supplier's credit note needs invoice_reference (the invoice it corrects)")
+    for who, p, rule in (("seller", s, "NL-R-002"), ("buyer", b, "NL-R-004")):
+        if who == "buyer" and b.address.country != "NL":
+            continue
+        missing = [k for k in ("street", "city", "postcode") if not getattr(p.address, k)]
+        if missing:
+            out.append(f"{rule}: {who}.address needs {', '.join(missing)} for a Dutch supplier" + (" and a Dutch customer" if who == "buyer" else ""))
+    for who, p, rule in (("seller", s, "NL-R-003"), ("buyer", b, "NL-R-005")):
+        if who == "buyer" and b.address.country != "NL":
+            continue
+        if p.legal_id and p.legal_id_scheme not in NL_LEGAL_SCHEMES:
+            out.append(f"{rule}: {who}.legal_id needs legal_id_scheme 0106 (KvK) or 0190 (OIN) for a Dutch supplier")
+    code = payment_means_code(inv)
+    owed = totals.payable > 0 if inv.kind == "invoice" else totals.payable < 0
+    if owed and code is None:
+        out.append("NL-R-007: a Dutch supplier must give payment means (payment.iban or payment.means_code) when an amount is due")
+    if code is not None and b.address.country == "NL" and code not in NL_MEANS:
+        out.append(f"NL-R-008: payment means code {code} is not allowed between Dutch parties; use one of {', '.join(sorted(NL_MEANS))} (58 = SEPA credit transfer, set by payment.iban)")
+
+
 def findings(inv: Invoice, totals: Totals) -> list[str]:
     out: list[str] = []
     cats = {ln.category for ln in inv.lines} | {a.category for a in inv.adjustments}
@@ -119,6 +154,11 @@ def findings(inv: Invoice, totals: Totals) -> list[str]:
         if s.vat_id or b.vat_id:
             out.append("BR-O-02: with category O neither seller.vat_id nor buyer.vat_id may be given")
 
+    code = payment_means_code(inv)
+    if code in ("30", "58") and not inv.iban:
+        out.append(f"BR-61: payment means code {code} (credit transfer) needs payment.iban")
+    if inv.profile == "peppol" and code in ("49", "59"):
+        out.append(f"PEPPOL-EN16931-R061: payment means code {code} (direct debit) needs a mandate reference, which this tool does not write; use 58 with payment.iban or 57")
     if inv.profile == "peppol":
         _endpoint(s, "seller", "PEPPOL-EN16931-R020", out)
         _endpoint(b, "buyer", "PEPPOL-EN16931-R010", out)
@@ -126,6 +166,8 @@ def findings(inv: Invoice, totals: Totals) -> list[str]:
             out.append("PEPPOL-EN16931-R003: buyer_reference or order_reference is required")
         if s.address.country == "DE" and b.address.country == "DE":
             _german(inv, out)
+        if s.address.country == "NL":
+            _dutch(inv, totals, out)
     return out
 
 

@@ -94,4 +94,4 @@ def test_from_csv_example_is_up_to_date(capsys):
 def test_version(capsys):
     with pytest.raises(SystemExit):
         main(["--version"])
-    assert "einvoice-make 0.1.0" in capsys.readouterr().out
+    assert "einvoice-make 0.2.0" in capsys.readouterr().out

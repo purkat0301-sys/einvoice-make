@@ -1,5 +1,5 @@
 <svg xmlns="http://www.w3.org/2000/svg" width="1002" height="754" viewBox="0 0 1002 754" role="img" aria-label="Terminal screenshot: einvoice-make build examples/domestic-de.json --summary | sed -n '/&lt;cac:TaxTotal&gt;/,/&lt;\/cac:LegalMonetaryTotal&gt;/p'">
-<metadata>readme-shots 0.1.0; output-sha256=4545c8b79c6b281e; command=einvoice-make build examples/domestic-de.json --summary | sed -n '/&lt;cac:TaxTotal&gt;/,/&lt;\/cac:LegalMonetaryTotal&gt;/p'</metadata>
+<metadata>readme-shots 0.2.0; output-sha256=4545c8b79c6b281e; command=einvoice-make build examples/domestic-de.json --summary | sed -n '/&lt;cac:TaxTotal&gt;/,/&lt;\/cac:LegalMonetaryTotal&gt;/p'</metadata>
 <rect width="1002" height="754" rx="10" fill="#1e1e2e" stroke="#3a3a4d"/>
 <path d="M0 38 V10 a10 10 0 0 1 10 -10 H992 a10 10 0 0 1 10 10 V38 Z" fill="#2b2b3c"/>
 <circle cx="20" cy="19" r="6" fill="#ff5f56"/>

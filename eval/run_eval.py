@@ -135,8 +135,60 @@ def _m_two_o_reasons(d):
     d["lines"][-1].update({"vat_category": "O", "vat_rate": "0", "exemption_reason": "Reason two"})
 
 
+def _make_nl(d):
+    d["seller"]["address"] = {"street": "Keizersgracht 1", "city": "Amsterdam", "postcode": "1015 CJ", "country": "NL"}
+    if d["seller"].get("vat_id"):
+        d["seller"]["vat_id"] = "NL123456789B01"
+
+
+def _m_nl_no_street(d):
+    _make_nl(d)
+    d["seller"]["address"].pop("street")
+
+
+def _m_nl_legal_scheme(d):
+    _make_nl(d)
+    d["seller"]["legal_id"] = "12345678"
+    d["seller"].pop("legal_id_scheme", None)
+
+
+def _m_nl_buyer(d):
+    _make_nl(d)
+    d["buyer"]["address"] = {"city": "Rotterdam", "country": "NL"}
+    d["buyer"]["legal_id"] = "87654321"
+
+
+def _m_nl_means(d):
+    _make_nl(d)
+    d["buyer"]["address"] = {"street": "Coolsingel 40", "city": "Rotterdam", "postcode": "3011 AD", "country": "NL"}
+    d.setdefault("payment", {})["means_code"] = "1"
+
+
+def _m_nl_no_payment(d):
+    _make_nl(d)
+    d.pop("payment", None)
+    d["payment"] = {"terms": "Net 30"}
+
+
+def _m_nl_credit_no_ref(d):
+    _make_nl(d)
+    d["type"] = "credit_note"
+    d.pop("invoice_reference", None)
+
+
 MUTATIONS = [_m_two_e_reasons, _m_two_o_reasons, _m_drop_seller_vat, _m_drop_buyer_vat, _m_bad_prefix, _m_drop_endpoint, _m_break_checksum, _m_scheme_em, _m_drop_refs, _m_drop_due,
              _m_domestic_de, _m_domestic_de_ok_but_no_ref, _m_domestic_bad_contact, _m_add_o, _m_drop_delivery, _m_vat_on_o, _m_drop_ids]
+def _m_transfer_no_account(d):
+    pay = d.setdefault("payment", {})
+    pay.pop("iban", None)
+    pay["means_code"] = "30"
+
+
+def _m_direct_debit(d):
+    d.setdefault("payment", {})["means_code"] = "49"
+
+
+NL_MUTATIONS = [_m_transfer_no_account, _m_direct_debit, _m_nl_no_street, _m_nl_legal_scheme, _m_nl_buyer, _m_nl_means, _m_nl_no_payment, _m_nl_credit_no_ref]  # 0.2.0
 
 
 def mutate_main(a, o) -> int:
@@ -151,7 +203,8 @@ def mutate_main(a, o) -> int:
     for seed in range(a.start, a.start + a.n):
         d = make(seed)
         d["profile"] = "peppol"
-        for m in rng.sample(MUTATIONS, rng.choice([1, 1, 2, 3])):
+        pool = MUTATIONS + NL_MUTATIONS if a.nl else MUTATIONS
+        for m in rng.sample(pool, rng.choice([1, 1, 2, 3])):
             m(d)
         try:
             inv, t, _ = build(d, False)
@@ -204,6 +257,7 @@ def main() -> int:
     ap.add_argument("--no-checks", action="store_true", help="skip pre-checks to see what the validators say")
     ap.add_argument("--show", type=int, default=5)
     ap.add_argument("--mutate", action="store_true")
+    ap.add_argument("--nl", action="store_true", help="with --mutate: add the eight mutations of 0.2.0 (six Dutch NL-R, two payment means)")
     a = ap.parse_args()
     o = Oracles()
     if a.mutate:
